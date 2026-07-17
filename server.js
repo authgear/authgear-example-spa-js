@@ -6,7 +6,7 @@ const app = express();
 app.use(express.static(join(__dirname, "public")));
 
 // Serve the index page for all other requests
-app.get("/*", (_, res) => {
+app.get("/{*splat}", (_, res) => {
   res.sendFile(join(__dirname, "index.html"));
 });
 
