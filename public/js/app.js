@@ -23,7 +23,7 @@ const login = async () => {
     await authgearClient
         .startAuthentication({
             redirectURI: "http://localhost:3000/",
-            prompt: "login",
+            prompt: window.authgear.PromptOption.Login,
         })
         .then(
             () => {
@@ -36,35 +36,39 @@ const login = async () => {
 };
 
 const logout = async () => {
-    await authgearClient
-    .logout({
-      redirectURI: window.location.origin,
-    })
-    .then(
-      () => {
-        console.log("Logged out successfully");
-      },
-      (err) => {
-        console.log("Failed to logout");
-      }
-    );
-
-    updateUI();
+    try {
+        // force: clear the local session even if revoking the token fails.
+        await authgearClient.logout({
+            force: true,
+            redirectURI: window.location.origin,
+        });
+    } catch (err) {
+        console.error("Failed to logout", err);
+    } finally {
+        // Logout does not navigate. Reload at "/" so the page starts logged out.
+        window.location.replace("/");
+    }
 };
 
 const openUserSettings = () => {
-    authgearClient.open("/settings");
+    authgearClient.open(window.authgear.Page.Settings);
 }
 
 window.onload = async () => {
     await configureClient();
     updateUI();
 
-    const query = window.location.search;
-    if (query.includes("code=")) {
-        await authgearClient.finishAuthentication();
+    // Back from Authgear: ?code=... on success, ?error=... on cancel or failure.
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("code") || params.has("error")) {
+        try {
+            await authgearClient.finishAuthentication();
+        } catch (err) {
+            console.log("Failed to finish authentication", err);
+        }
         updateUI();
 
+        // Drop the one-time code from the URL, even if login failed.
         window.history.replaceState({}, document.title, "/");
     }
 }
