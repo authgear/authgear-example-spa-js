@@ -60,11 +60,17 @@ window.onload = async () => {
     await configureClient();
     updateUI();
 
-    const query = window.location.search;
-    if (query.includes("code=")) {
-        await authgearClient.finishAuthentication();
+    // Back from Authgear: ?code=... on success, ?error=... on cancel or failure.
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("code") || params.has("error")) {
+        try {
+            await authgearClient.finishAuthentication();
+        } catch (err) {
+            console.log("Failed to finish authentication", err);
+        }
         updateUI();
 
+        // Drop the one-time code from the URL, even if login failed.
         window.history.replaceState({}, document.title, "/");
     }
 }
