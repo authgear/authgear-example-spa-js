@@ -23,7 +23,7 @@ const login = async () => {
     await authgearClient
         .startAuthentication({
             redirectURI: "http://localhost:3000/",
-            prompt: "login",
+            prompt: window.authgear.PromptOption.Login,
         })
         .then(
             () => {
@@ -53,7 +53,7 @@ const logout = async () => {
 };
 
 const openUserSettings = () => {
-    authgearClient.open("/settings");
+    authgearClient.open(window.authgear.Page.Settings);
 }
 
 window.onload = async () => {
