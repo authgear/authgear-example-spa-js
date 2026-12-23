@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@authgear/web": "7.2.0",
+    "@authgear/web": "7.3.0",
     "express": "^5.2.1"
   },
   "name": "authgear-spa-js-login",
